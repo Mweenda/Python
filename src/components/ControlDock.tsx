@@ -78,7 +78,7 @@ export function ControlDock({
   onOpenHelp,
 }: ControlDockProps) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center z-20 px-3">
+    <div className="game-control-dock pointer-events-none absolute inset-x-0 flex flex-col items-center z-20 px-3">
       <button
         type="button"
         onClick={onToggleDock}
@@ -93,7 +93,7 @@ export function ControlDock({
       <div
         role="toolbar"
         aria-label="Game controls"
-        className={`pointer-events-auto max-w-[960px] w-fit rounded-2xl px-3 py-2 flex flex-wrap items-center justify-center gap-2 transition-all duration-200 ${
+        className={`game-control-toolbar pointer-events-auto max-w-[960px] w-fit rounded-2xl px-3 py-2 flex flex-wrap items-center justify-center gap-2 transition-all duration-200 ${
           dockOpen
             ? 'liquid-glass opacity-100 translate-y-0'
             : 'opacity-0 translate-y-5 pointer-events-none h-0 overflow-hidden py-0 border-0 shadow-none'
