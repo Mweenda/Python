@@ -719,8 +719,8 @@ export default function App() {
           <div
             className={`${
               mobileView === 'telemetry'
-                ? 'block w-full lg:w-[272px] xl:w-[286px]'
-                : 'hidden lg:block lg:w-[272px] xl:w-[286px]'
+                ? 'block telemetry-panel-width'
+                : 'hidden lg:block telemetry-panel-width'
             } shrink-0 h-full`}
           >
             <TelemetryPanel
@@ -767,7 +767,7 @@ export default function App() {
           {/* Translucent warm smoked-glass corner HUD badge matching the Tuscan terrace */}
           {screen === 'playing' ? (
             <>
-              <div className="pointer-events-none liquid-glass-dark absolute top-3 left-3 z-20 rounded-xl px-3.5 py-2.5 text-[#f7f2e4] min-w-[144px]">
+              <div className="pointer-events-none liquid-glass-dark absolute top-3 left-3 z-20 rounded-xl px-3.5 py-2.5 text-[#f7f2e4] score-hud-min-width">
                 <div className="flex items-baseline justify-between gap-3 text-xs tracking-wide">
                   <span className="font-semibold text-[#e6dfc9]">SCORE:</span>
                   <span className="font-mono tabular-nums text-sm font-bold text-[#fdf9ee]">
@@ -808,7 +808,7 @@ export default function App() {
                     className="liquid-glass-dark inline-flex h-9 items-center gap-1.5 px-3 rounded-lg hover:brightness-110 text-xs font-medium text-[#f7f2e4] transition-all whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7f2e4]"
                   >
                     <UserIcon className="w-3.5 h-3.5 text-[#d8efb9]" aria-hidden="true" />
-                    <span className="hidden sm:inline max-w-[92px] truncate">{playerProgress.displayName}</span>
+                    <span className="hidden sm:inline player-name-max-width truncate">{playerProgress.displayName}</span>
                   </button>
                 ) : (
                   <button
@@ -978,8 +978,8 @@ export default function App() {
           <div
             className={`${
               mobileView === 'vision'
-                ? 'block w-full lg:w-[304px] xl:w-[340px]'
-                : 'hidden lg:block lg:w-[304px] xl:w-[340px]'
+                ? 'block vision-panel-width'
+                : 'hidden lg:block vision-panel-width'
             } shrink-0 h-full`}
           >
             <VisionCanvas
