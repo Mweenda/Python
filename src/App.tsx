@@ -5,6 +5,7 @@ import { AccountModal } from './components/AccountModal';
 import { AiCoachBanner } from './components/AiCoachBanner';
 import { ControlDock } from './components/ControlDock';
 import { LandingOverlay } from './components/LandingOverlay';
+import { MobileControls } from './components/MobileControls';
 import { TelemetryPanel } from './components/TelemetryPanel';
 import { VisionCanvas, VisionCanvasHandle } from './components/VisionCanvas';
 import { auth, googleProvider, testConnection } from './firebase';
@@ -644,6 +645,10 @@ export default function App() {
   ]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartRef.current = null;
+    if (e.target instanceof Element && e.target.closest('button, a, input, [role="toolbar"]')) {
+      return;
+    }
     if (screenRef.current !== 'playing' || cameraPresetRef.current === 'orbit') return;
     if (e.touches.length === 1) {
       touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -651,7 +656,7 @@ export default function App() {
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (screenRef.current !== 'playing') return;
+    if (screenRef.current !== 'playing' || engineRef.current?.mode !== 'manual') return;
     const start = touchStartRef.current;
     touchStartRef.current = null;
     if (!start || !engineRef.current || e.changedTouches.length === 0) return;
@@ -673,11 +678,27 @@ export default function App() {
     syncTelemetryNow();
   };
 
+  const handleMobileDirection = (direction: Direction) => {
+    const engine = engineRef.current;
+    if (!engine || engine.mode !== 'manual' || engine.status !== 'running') return;
+
+    if (cameraPresetRef.current === 'chase') {
+      if (direction !== 'LEFT' && direction !== 'RIGHT') return;
+      engine.queueDirection(turnRelative(engine.heading, direction === 'LEFT' ? 'left' : 'right'));
+    } else {
+      engine.queueDirection(direction);
+    }
+
+    audioRef.current?.unlock();
+    audioRef.current?.playTurn();
+    syncTelemetryNow();
+  };
+
   const isManual = telemetry.mode === 'manual';
   const showPanels = screen === 'playing' && inspectorOpen;
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#eef3ea] text-[#1c2b1e]">
+    <div className="flex flex-col h-screen h-[100dvh] w-screen overflow-hidden bg-[#eef3ea] text-[#1c2b1e]">
       {/* Floating warm smoked-glass HUD badges keep the Tuscan terrace full-bleed while playing */}
 
       {/* Mobile View Switcher (only shown when optional AI Inspector is open) */}
@@ -767,7 +788,7 @@ export default function App() {
           {/* Translucent warm smoked-glass corner HUD badge matching the Tuscan terrace */}
           {screen === 'playing' ? (
             <>
-              <div className="pointer-events-none liquid-glass-dark absolute top-3 left-3 z-20 rounded-xl px-3.5 py-2.5 text-[#f7f2e4] score-hud-min-width">
+              <div className="pointer-events-none liquid-glass-dark mobile-safe-top absolute left-3 z-20 rounded-xl px-3.5 py-2.5 text-[#f7f2e4] score-hud-min-width">
                 <div className="flex items-baseline justify-between gap-3 text-xs tracking-wide">
                   <span className="font-semibold text-[#e6dfc9]">SCORE:</span>
                   <span className="font-mono tabular-nums text-sm font-bold text-[#fdf9ee]">
@@ -799,7 +820,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+              <div className="mobile-safe-top absolute right-3 z-20 flex items-center gap-1.5">
                 {playerProgress ? (
                   <button
                     type="button"
@@ -847,7 +868,7 @@ export default function App() {
           {screen === 'playing' && isManual && pickupToast ? (
             <div
               key={pickupToast.id}
-              className="pointer-events-none liquid-glass-pill absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs transition-opacity duration-300"
+              className="pointer-events-none liquid-glass-pill mobile-safe-top absolute left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs transition-opacity duration-300"
             >
               <span
                 className="h-2.5 w-2.5 rounded-full shrink-0"
@@ -865,14 +886,22 @@ export default function App() {
 
           {/* Close cam subtle steering hint */}
           {screen === 'playing' && isManual && !pickupToast && cameraPreset === 'chase' ? (
-            <div className="pointer-events-none liquid-glass-pill absolute top-3 left-1/2 -translate-x-1/2 z-20 rounded-lg px-3 py-1 text-[11px] font-medium text-[#2f7d32]">
+            <div className="pointer-events-none liquid-glass-pill mobile-safe-top absolute left-1/2 -translate-x-1/2 z-20 rounded-lg px-3 py-1 text-[11px] font-medium text-[#2f7d32]">
               A / D or swipe left/right to turn
+            </div>
+          ) : null}
+
+          {screen === 'playing' && isManual && telemetry.ticks === 0 ? (
+            <div className="pointer-events-none liquid-glass-pill mobile-safe-top-offset absolute left-1/2 -translate-x-1/2 z-20 w-[min(90%,320px)] rounded-lg px-3 py-1.5 text-center text-[11px] font-medium text-[#2f7d32]">
+              {cameraPreset === 'chase'
+                ? 'Tap a turn arrow, press A/D, or swipe to start'
+                : 'Tap an arrow, use arrow keys/WASD, or swipe to start'}
             </div>
           ) : null}
 
           {/* Subtle rare Watermelon bonus countdown when active during player runs */}
           {screen === 'playing' && isManual && telemetry.hasBonusOrb ? (
-            <div className="pointer-events-none liquid-glass-rose absolute top-14 right-3 z-20 rounded-lg px-3 py-1.5 text-[11px] font-medium text-rose-800">
+            <div className="pointer-events-none liquid-glass-rose mobile-safe-top-offset absolute right-3 z-20 rounded-lg px-3 py-1.5 text-[11px] font-medium text-rose-800">
               Rare Watermelon · {telemetry.bonusTimeLeft.toFixed(1)}s
             </div>
           ) : null}
@@ -948,6 +977,16 @@ export default function App() {
                 </div>
               </div>
             </div>
+          ) : null}
+
+          {screen === 'playing' &&
+          isManual &&
+          telemetry.status === 'running' &&
+          !dockOpen ? (
+            <MobileControls
+              cameraPreset={cameraPreset}
+              onDirection={handleMobileDirection}
+            />
           ) : null}
 
           {screen === 'playing' ? (

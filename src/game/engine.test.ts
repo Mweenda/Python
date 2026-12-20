@@ -41,6 +41,27 @@ describe('SnakeEngine', () => {
     expect(engine.status).toBe('running');
   });
 
+  it('waits for a manual direction before moving from a safe starting position', () => {
+    const engine = new SnakeEngine(12, 12);
+    engine.reset('manual');
+
+    expect(engine.snake[0]).toEqual({ x: 6, z: 6 });
+    expect(engine.heading).toBe('RIGHT');
+
+    for (let i = 0; i < 10; i++) engine.update(0.05);
+    expect(engine.ticks).toBe(0);
+    expect(engine.status).toBe('running');
+
+    engine.queueDirection('UP');
+    engine.update(0.05);
+    engine.update(0.05);
+
+    expect(engine.ticks).toBe(1);
+    expect(engine.heading).toBe('UP');
+    expect(engine.snake[0]).toEqual({ x: 6, z: 5 });
+    expect(engine.status).toBe('running');
+  });
+
   it('changes grid size and resets with a valid snake', () => {
     const engine = new SnakeEngine(16, 16);
 
