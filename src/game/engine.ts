@@ -64,6 +64,7 @@ export class SnakeEngine {
   public moveProgress = 0;
   public growthPending = 0; // fractional segment accumulator from fruit growth %
   private tickAccumulator = 0;
+  private waitingForManualInput = false;
   private eatPulse = 0;
   private lastEvent: TelemetrySnapshot['lastEvent'] = 'none';
   private foodCounter = 0;
@@ -177,6 +178,7 @@ export class SnakeEngine {
 
   public reset(mode: SolverMode = this.mode): void {
     this.mode = mode;
+    this.waitingForManualInput = mode === 'manual';
     this.status = 'running';
     this.score = 0;
     this.streak = 0;
@@ -194,9 +196,17 @@ export class SnakeEngine {
 
     const startLen = 4;
     this.snake = [];
-    for (let i = startLen - 1; i >= 0; i--) {
-      const c = this.cycle.cycle[i];
-      this.snake.push({ x: c.x, z: c.z });
+    if (mode === 'manual') {
+      const startX = Math.floor(this.cols / 2);
+      const startZ = Math.floor(this.rows / 2);
+      for (let i = 0; i < startLen; i++) {
+        this.snake.push({ x: startX - i, z: startZ });
+      }
+    } else {
+      for (let i = startLen - 1; i >= 0; i--) {
+        const c = this.cycle.cycle[i];
+        this.snake.push({ x: c.x, z: c.z });
+      }
     }
     this.prevSnake = this.snake.map((c) => ({ ...c }));
     this.heading = vectorToDir(
@@ -227,6 +237,7 @@ export class SnakeEngine {
       this.status = 'running';
     }
     if (this.status !== 'running') return;
+    this.waitingForManualInput = false;
 
     const lastDir =
       this.inputQueue.length > 0
@@ -313,6 +324,10 @@ export class SnakeEngine {
     this.eatPulse = Math.max(0, this.eatPulse - clampedDt * 2.8);
 
     if (this.status !== 'running') return;
+    if (this.mode === 'manual' && this.waitingForManualInput) {
+      this.moveProgress = 0;
+      return;
+    }
 
     if (this.bonusOrb) {
       this.bonusOrb.remaining -= clampedDt;
