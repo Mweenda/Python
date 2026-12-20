@@ -228,6 +228,10 @@ export class SnakeEngine {
     }
   }
 
+  public get steeringHeading(): Direction {
+    return this.inputQueue[this.inputQueue.length - 1] ?? this.heading;
+  }
+
   public queueDirection(dir: Direction): void {
     if (this.mode !== 'manual') {
       this.mode = 'manual';
@@ -239,10 +243,7 @@ export class SnakeEngine {
     if (this.status !== 'running') return;
     this.waitingForManualInput = false;
 
-    const lastDir =
-      this.inputQueue.length > 0
-        ? this.inputQueue[this.inputQueue.length - 1]
-        : this.heading;
+    const lastDir = this.steeringHeading;
 
     if (dir === lastDir || dir === OPPOSITE_DIR[lastDir]) return;
     if (this.inputQueue.length < 2) {

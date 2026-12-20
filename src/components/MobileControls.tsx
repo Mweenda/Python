@@ -35,7 +35,15 @@ export function MobileControls({ cameraPreset, onDirection }: MobileControlsProp
           type="button"
           aria-label={cameraPreset === 'chase' ? label.replace('Move', 'Turn') : label}
           title={cameraPreset === 'chase' ? label.replace('Move', 'Turn') : label}
-          onClick={() => onDirection(direction)}
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            onDirection(direction);
+          }}
+          onClick={(event) => {
+            // Keyboard and assistive technology activation has no pointer event.
+            if (event.detail === 0) onDirection(direction);
+          }}
           className={`mobile-touch-button ${position}`}
         >
           <Icon className="h-6 w-6" aria-hidden="true" />

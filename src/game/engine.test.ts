@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { turnRelative } from './types';
 
 class MemoryStorage {
   private values = new Map<string, string>();
@@ -59,6 +60,36 @@ describe('SnakeEngine', () => {
     expect(engine.ticks).toBe(1);
     expect(engine.heading).toBe('UP');
     expect(engine.snake[0]).toEqual({ x: 6, z: 5 });
+    expect(engine.status).toBe('running');
+  });
+
+  it('validates rapid turns against the last queued direction', () => {
+    const engine = new SnakeEngine(12, 12);
+    engine.reset('manual');
+    engine.queueDirection('UP');
+    engine.queueDirection('DOWN'); // Opposite the pending turn.
+    engine.queueDirection('LEFT'); // Valid after UP.
+    engine.queueDirection('DOWN'); // Queue is already full.
+    engine.update(0.05);
+    engine.update(0.05);
+    expect(engine.heading).toBe('UP');
+    engine.update(0.05);
+    engine.update(0.05);
+    expect(engine.heading).toBe('LEFT');
+    expect(engine.status).toBe('running');
+  });
+
+  it('applies consecutive chase turns relative to the queued heading', () => {
+    const engine = new SnakeEngine(12, 12);
+    engine.reset('manual');
+    engine.queueDirection(turnRelative(engine.steeringHeading, 'left'));
+    engine.queueDirection(turnRelative(engine.steeringHeading, 'left'));
+    expect(engine.steeringHeading).toBe('LEFT');
+    engine.update(0.05);
+    engine.update(0.05);
+    engine.update(0.05);
+    engine.update(0.05);
+    expect(engine.heading).toBe('LEFT');
     expect(engine.status).toBe('running');
   });
 
