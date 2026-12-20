@@ -1131,7 +1131,7 @@ export class SnakeScene3D {
     outLook: THREE.Vector3,
   ): void {
     const dim = Math.max(this.engine.cols, this.engine.rows);
-    const aspect = Math.max(0.65, this.camera.aspect);
+    const aspect = Math.max(0.1, this.camera.aspect);
     const aspectPad = aspect < 1 ? 1 / aspect : 1.0;
 
     if (preset === 'top') {
