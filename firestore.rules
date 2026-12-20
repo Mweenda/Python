@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isBoundedInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidPlayerProgress(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'displayName',
+        'bestScore12',
+        'bestScore16',
+        'bestScore20',
+        'gamesPlayed',
+        'bananaCount',
+        'orangeCount',
+        'appleCount',
+        'pineappleCount',
+        'watermelonCount',
+        'preferredTheme',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'displayName',
+        'bestScore12',
+        'bestScore16',
+        'bestScore20',
+        'gamesPlayed',
+        'bananaCount',
+        'orangeCount',
+        'appleCount',
+        'pineappleCount',
+        'watermelonCount',
+        'preferredTheme',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.ownerId is string &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      data.ownerId.size() >= 1 &&
+      data.ownerId.size() <= 128 &&
+      data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.displayName is string &&
+      data.displayName.size() >= 1 &&
+      data.displayName.size() <= 60 &&
+      isBoundedInt(data.bestScore12, 0, 1000000) &&
+      isBoundedInt(data.bestScore16, 0, 1000000) &&
+      isBoundedInt(data.bestScore20, 0, 1000000) &&
+      isBoundedInt(data.gamesPlayed, 0, 100000) &&
+      isBoundedInt(data.bananaCount, 0, 1000000) &&
+      isBoundedInt(data.orangeCount, 0, 1000000) &&
+      isBoundedInt(data.appleCount, 0, 1000000) &&
+      isBoundedInt(data.pineappleCount, 0, 1000000) &&
+      isBoundedInt(data.watermelonCount, 0, 1000000) &&
+      data.preferredTheme is string &&
+      data.preferredTheme in ['grass', 'wood'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /playerProgress/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPlayerProgress(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPlayerProgress(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action: record completed run scores / fruit counts / profile display name
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'bestScore12',
+            'bestScore16',
+            'bestScore20',
+            'gamesPlayed',
+            'bananaCount',
+            'orangeCount',
+            'appleCount',
+            'pineappleCount',
+            'watermelonCount',
+            'preferredTheme',
+            'updatedAt'
+          ]) ||
+          // Action: change preferred board surface
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'preferredTheme',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+  }
+}

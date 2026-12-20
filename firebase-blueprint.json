@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "PlayerProgress": {
+      "title": "Player Progress",
+      "description": "Private saved high scores, fruit collection counts, and board preference for a signed-in player. Stores no email, phone, or other PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the player who owns this progress record."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Short display label shown inside the player's own account view."
+        },
+        "bestScore12": {
+          "type": "integer",
+          "description": "Highest score recorded on the 12x12 board (0..1000000)."
+        },
+        "bestScore16": {
+          "type": "integer",
+          "description": "Highest score recorded on the 16x16 board (0..1000000)."
+        },
+        "bestScore20": {
+          "type": "integer",
+          "description": "Highest score recorded on the 20x20 board (0..1000000)."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total completed games played while signed in (0..100000)."
+        },
+        "bananaCount": {
+          "type": "integer",
+          "description": "Total bananas collected (0..1000000)."
+        },
+        "orangeCount": {
+          "type": "integer",
+          "description": "Total oranges collected (0..1000000)."
+        },
+        "appleCount": {
+          "type": "integer",
+          "description": "Total apples collected (0..1000000)."
+        },
+        "pineappleCount": {
+          "type": "integer",
+          "description": "Total pineapples collected (0..1000000)."
+        },
+        "watermelonCount": {
+          "type": "integer",
+          "description": "Total rare watermelons collected (0..1000000)."
+        },
+        "preferredTheme": {
+          "type": "string",
+          "enum": ["grass", "wood"],
+          "description": "Last chosen seamless board surface theme."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "bestScore12",
+        "bestScore16",
+        "bestScore20",
+        "gamesPlayed",
+        "bananaCount",
+        "orangeCount",
+        "appleCount",
+        "pineappleCount",
+        "watermelonCount",
+        "preferredTheme",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/playerProgress/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProgress"
+      },
+      "description": "Owner-only saved progress record keyed strictly by the authenticated user's UID."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Vipera Grid",
+  "description": "A 3D neon snake game and live algorithmic vision lab featuring BFS shortest-path planning, virtual-snake tail-safety checks, and verified Hamiltonian cycle playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
