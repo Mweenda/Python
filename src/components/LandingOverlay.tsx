@@ -52,18 +52,18 @@ export function LandingOverlay({
   onLearnWithAi,
 }: LandingOverlayProps) {
   return (
-    <div className="absolute inset-0 z-30 flex items-end justify-center md:items-center md:justify-start p-4 md:pl-8 lg:pl-12 pointer-events-none overflow-y-auto">
+    <div className="landing-overlay absolute inset-0 z-30 pointer-events-none">
       <section
         aria-labelledby="landing-title"
-        className="mobile-viewport-card pointer-events-auto liquid-glass w-full max-w-[332px] rounded-2xl px-6 py-6 md:py-7 text-center"
+        className="landing-card mobile-viewport-card pointer-events-auto liquid-glass rounded-2xl text-center"
       >
         <h1
           id="landing-title"
-          className="font-display text-4xl font-bold tracking-tight text-[#1a331d]"
+          className="landing-title font-display font-bold tracking-tight text-[#1a331d]"
         >
           Python
         </h1>
-        <p className="mt-0.5 text-sm font-medium text-[#2f7d32]">
+        <p className="landing-subtitle mt-0.5 font-medium text-[#2f7d32]">
           A Snake Game
         </p>
 
@@ -100,7 +100,7 @@ export function LandingOverlay({
         ) : null}
 
         {/* Big clear primary actions */}
-        <div className="mt-6 flex flex-col gap-2.5">
+        <div className="landing-actions mt-6 flex flex-col gap-2.5">
           <button
             type="button"
             onClick={onStartGame}
@@ -121,7 +121,7 @@ export function LandingOverlay({
         </div>
 
         {/* Simple compact settings row */}
-        <div className="mt-5 pt-4 border-t border-[#1c2b1e]/10 space-y-2.5 text-left">
+        <div className="landing-settings mt-5 pt-4 border-t border-[#1c2b1e]/10 space-y-2.5 text-left">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-medium text-[#3b4e3d]">Board</span>
             <div role="group" aria-label="Board surface" className="flex gap-1">
@@ -197,7 +197,7 @@ export function LandingOverlay({
         </div>
 
         {/* Simple fruit points strip */}
-        <div className="mt-4 pt-3 border-t border-[#1c2b1e]/10 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10px] text-[#3b4e3d]">
+        <div className="landing-points mt-4 pt-3 border-t border-[#1c2b1e]/10 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[10px] text-[#3b4e3d]">
           {FRUIT_TYPES.map((f) => (
             <span key={f.type} className="inline-flex items-center gap-1 whitespace-nowrap">
               <span
@@ -214,7 +214,7 @@ export function LandingOverlay({
 
         {/* Quiet Sign-in option for saving scores */}
         {!progress ? (
-          <div className="mt-4">
+          <div className="landing-sign-in mt-4">
             <button
               type="button"
               disabled={!authReady || signingIn}
