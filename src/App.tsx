@@ -698,14 +698,14 @@ export default function App() {
   const showPanels = screen === 'playing' && inspectorOpen;
 
   return (
-    <div className="flex flex-col h-screen h-[100dvh] w-full overflow-hidden bg-[#eef3ea] text-[#1c2b1e]">
+    <div className="app-shell flex flex-col h-screen h-[100dvh] w-full overflow-hidden bg-[#eef3ea] text-[#1c2b1e]">
       {/* Floating warm smoked-glass HUD badges keep the Tuscan terrace full-bleed while playing */}
 
       {/* Mobile View Switcher (only shown when optional AI Inspector is open) */}
       {showPanels ? (
         <nav
           aria-label="Inspector view"
-          className="lg:hidden shrink-0 grid grid-cols-3 bg-[#f8faf6] border-b border-[#d5dfd0]"
+          className="mobile-inspector-nav lg:hidden shrink-0 grid grid-cols-3 bg-[#f8faf6] border-b border-[#d5dfd0]"
         >
           {(
             [
@@ -1043,11 +1043,11 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="guide-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#182216]/32 backdrop-blur-[6px] p-4"
+          className="mobile-viewport-dialog fixed inset-0 z-50 flex justify-center bg-[#182216]/32 backdrop-blur-[6px]"
           onClick={() => setHelpOpen(false)}
         >
           <div
-            className="liquid-glass w-full max-w-sm rounded-2xl p-6 text-[#1c2b1e]"
+            className="mobile-viewport-dialog-card liquid-glass w-full max-w-sm rounded-2xl p-6 text-[#1c2b1e]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#1c2b1e]/10">
