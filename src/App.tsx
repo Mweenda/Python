@@ -593,9 +593,9 @@ export default function App() {
       let dir: Direction | null = null;
       if (cameraPresetRef.current === 'chase') {
         if (key === 'arrowleft' || key === 'a') {
-          dir = turnRelative(engine.heading, 'left');
+          dir = turnRelative(engine.steeringHeading, 'left');
         } else if (key === 'arrowright' || key === 'd') {
-          dir = turnRelative(engine.heading, 'right');
+          dir = turnRelative(engine.steeringHeading, 'right');
         }
       } else {
         if (key === 'arrowup' || key === 'w') dir = 'UP';
@@ -667,7 +667,7 @@ export default function App() {
     audioRef.current?.unlock();
     if (cameraPresetRef.current === 'chase') {
       engineRef.current.queueDirection(
-        turnRelative(engineRef.current.heading, dx > 0 ? 'right' : 'left'),
+        turnRelative(engineRef.current.steeringHeading, dx > 0 ? 'right' : 'left'),
       );
     } else if (Math.abs(dx) > Math.abs(dy)) {
       engineRef.current.queueDirection(dx > 0 ? 'RIGHT' : 'LEFT');
@@ -684,7 +684,7 @@ export default function App() {
 
     if (cameraPresetRef.current === 'chase') {
       if (direction !== 'LEFT' && direction !== 'RIGHT') return;
-      engine.queueDirection(turnRelative(engine.heading, direction === 'LEFT' ? 'left' : 'right'));
+      engine.queueDirection(turnRelative(engine.steeringHeading, direction === 'LEFT' ? 'left' : 'right'));
     } else {
       engine.queueDirection(direction);
     }
@@ -698,7 +698,7 @@ export default function App() {
   const showPanels = screen === 'playing' && inspectorOpen;
 
   return (
-    <div className="flex flex-col h-screen h-[100dvh] w-screen overflow-hidden bg-[#eef3ea] text-[#1c2b1e]">
+    <div className="flex flex-col h-screen h-[100dvh] w-full overflow-hidden bg-[#eef3ea] text-[#1c2b1e]">
       {/* Floating warm smoked-glass HUD badges keep the Tuscan terrace full-bleed while playing */}
 
       {/* Mobile View Switcher (only shown when optional AI Inspector is open) */}
@@ -761,7 +761,11 @@ export default function App() {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <div ref={canvasMountRef} className="w-full h-full" />
+          <div
+            ref={canvasMountRef}
+            className={screen === 'playing' ? 'game-stage w-full h-full' : 'w-full h-full'}
+            data-testid="game-stage"
+          />
 
           {/* Clean Landing Page Screen floating over the live sunlit 3D board */}
           {screen === 'landing' ? (
