@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "gen-lang-client-0786696912"
+  },
+  "targets": {
+    "gen-lang-client-0786696912": {
+      "hosting": {
+        "vipera-grid": [
+          "vipera-grid"
+        ]
+      }
+    }
   }
 }
