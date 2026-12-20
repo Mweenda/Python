@@ -19,7 +19,7 @@ import {
   saveThemePreference,
 } from './game/cloudProgress';
 import { SnakeEngine } from './game/engine';
-import { SnakeScene3D } from './game/snakeScene';
+import type { SnakeScene3D } from './game/snakeScene';
 import {
   BoardTheme,
   CameraPreset,
@@ -247,29 +247,42 @@ export default function App() {
     const mount = canvasMountRef.current;
     if (!mount) return;
 
-    const scene = new SnakeScene3D(mount, engine, {
-      onFrameUpdate: () => {
-        if (inspectorOpenRef.current) {
-          visionRef.current?.draw();
-        }
-        const now = performance.now();
-        if (now - lastUiSyncRef.current >= 90) {
-          lastUiSyncRef.current = now;
-          if (engineRef.current) {
-            setTelemetry(engineRef.current.getTelemetry());
-          }
-        }
-      },
-      onContextLost: () => setContextLost(true),
-      onContextRestored: () => setContextLost(false),
-    });
-    scene.setBoardTheme(loadSavedTheme());
-    scene.setLandingFraming(screenRef.current === 'landing');
-    sceneRef.current = scene;
+    let scene: SnakeScene3D | null = null;
+    let cancelled = false;
+    const startScene = () => {
+      void import('./game/snakeScene').then(({ SnakeScene3D: Scene }) => {
+        if (cancelled || !mount.isConnected) return;
+        scene = new Scene(mount, engine, {
+          onFrameUpdate: () => {
+            if (inspectorOpenRef.current) {
+              visionRef.current?.draw();
+            }
+            const now = performance.now();
+            if (now - lastUiSyncRef.current >= 90) {
+              lastUiSyncRef.current = now;
+              if (engineRef.current) {
+                setTelemetry(engineRef.current.getTelemetry());
+              }
+            }
+          },
+          onContextLost: () => setContextLost(true),
+          onContextRestored: () => setContextLost(false),
+        });
+        scene.setBoardTheme(boardThemeRef.current);
+        scene.setCameraPreset(cameraPresetRef.current);
+        scene.setLandingFraming(screenRef.current === 'landing');
+        sceneRef.current = scene;
+      }).catch((error: unknown) => {
+        if (!cancelled) console.error('Unable to load the 3D game scene.', error);
+      });
+    };
+    const sceneBootFrame = window.requestAnimationFrame(startScene);
 
     return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(sceneBootFrame);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      scene.dispose();
+      scene?.dispose();
       sceneRef.current = null;
       engineRef.current = null;
     };
@@ -656,23 +669,29 @@ export default function App() {
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (screenRef.current !== 'playing' || engineRef.current?.mode !== 'manual') return;
+    const engine = engineRef.current;
+    if (
+      screenRef.current !== 'playing' ||
+      engine?.mode !== 'manual' ||
+      engine.status !== 'running'
+    ) return;
     const start = touchStartRef.current;
     touchStartRef.current = null;
-    if (!start || !engineRef.current || e.changedTouches.length === 0) return;
+    if (!start || e.changedTouches.length === 0) return;
     const dx = e.changedTouches[0].clientX - start.x;
     const dy = e.changedTouches[0].clientY - start.y;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
     if (Math.hypot(dx, dy) < 28) return;
 
     audioRef.current?.unlock();
     if (cameraPresetRef.current === 'chase') {
-      engineRef.current.queueDirection(
-        turnRelative(engineRef.current.steeringHeading, dx > 0 ? 'right' : 'left'),
-      );
-    } else if (Math.abs(dx) > Math.abs(dy)) {
-      engineRef.current.queueDirection(dx > 0 ? 'RIGHT' : 'LEFT');
+      if (absX < 32 || absX < absY * 1.2) return;
+      engine.queueDirection(turnRelative(engine.steeringHeading, dx > 0 ? 'right' : 'left'));
+    } else if (absX > absY) {
+      engine.queueDirection(dx > 0 ? 'RIGHT' : 'LEFT');
     } else {
-      engineRef.current.queueDirection(dy > 0 ? 'DOWN' : 'UP');
+      engine.queueDirection(dy > 0 ? 'DOWN' : 'UP');
     }
     audioRef.current?.playTurn();
     syncTelemetryNow();
@@ -760,6 +779,9 @@ export default function App() {
           }`}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
+          onTouchCancel={() => {
+            touchStartRef.current = null;
+          }}
         >
           <div
             ref={canvasMountRef}
