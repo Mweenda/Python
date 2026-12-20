@@ -175,4 +175,37 @@
       0 1px 3px 0 rgba(18, 32, 18, 0.18),
       0 6px 14px -4px rgba(34, 92, 38, 0.34);
   }
+
+  .telemetry-panel-width,
+  .vision-panel-width {
+    width: 100%;
+  }
+
+  .score-hud-min-width {
+    min-width: 144px;
+  }
+
+  .player-name-max-width {
+    max-width: 92px;
+  }
+
+  @media (min-width: 64rem) {
+    .telemetry-panel-width {
+      width: 272px;
+    }
+
+    .vision-panel-width {
+      width: 304px;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .telemetry-panel-width {
+      width: 286px;
+    }
+
+    .vision-panel-width {
+      width: 340px;
+    }
+  }
 }
