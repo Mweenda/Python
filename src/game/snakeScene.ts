@@ -181,6 +181,7 @@ export class SnakeScene3D {
   private engine: SnakeEngine;
   private callbacks: SnakeSceneCallbacks;
   private isSoftwareGl: boolean;
+  private isMobileDevice: boolean;
   private reducedMotion: boolean;
 
   private renderer: THREE.WebGLRenderer;
@@ -280,6 +281,9 @@ export class SnakeScene3D {
     this.engine = engine;
     this.callbacks = callbacks;
     this.isSoftwareGl = detectSoftwareGl();
+    this.isMobileDevice =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(max-width: 768px), (pointer: coarse)').matches === true;
     this.reducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -292,14 +296,18 @@ export class SnakeScene3D {
 
     // Crisp direct WebGLRenderer with native MSAA antialiasing (no neon bloom!)
     this.renderer = new THREE.WebGLRenderer({
-      antialias: !this.isSoftwareGl,
+      antialias: !this.isSoftwareGl && !this.isMobileDevice,
       powerPreference: 'high-performance',
       alpha: false,
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.04;
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(
+      this.isSoftwareGl
+        ? 1
+        : Math.min(window.devicePixelRatio, this.isMobileDevice ? 1.5 : 2),
+    );
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.display = 'block';
@@ -361,7 +369,10 @@ export class SnakeScene3D {
     });
 
     // Natural procedural textures
-    const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
+    const maxAniso = Math.min(
+      this.renderer.capabilities.getMaxAnisotropy(),
+      this.isMobileDevice ? 4 : Number.POSITIVE_INFINITY,
+    );
     this.snakeTextures = createRealisticSnakeTextures(maxAniso);
     this.woodTex = createWoodBorderTexture(maxAniso);
 
@@ -501,7 +512,7 @@ export class SnakeScene3D {
     this.headYaw = Math.atan2(DIR_VECTORS[engine.heading].x, DIR_VECTORS[engine.heading].z);
     this.snapCameraToPreset();
 
-    if (!this.isSoftwareGl) {
+    if (!this.isSoftwareGl && !this.isMobileDevice) {
       this.composer = new EffectComposer(this.renderer);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
       this.bokehPass = new BokehPass(this.scene, this.camera, {
@@ -532,8 +543,8 @@ export class SnakeScene3D {
     const sun = new THREE.DirectionalLight('#ffdfb0', 2.45);
     sun.position.copy(sunDir).multiplyScalar(36);
     sun.castShadow = !this.isSoftwareGl;
-    sun.shadow.mapSize.width = 2048;
-    sun.shadow.mapSize.height = 2048;
+    sun.shadow.mapSize.width = this.isMobileDevice ? 1024 : 2048;
+    sun.shadow.mapSize.height = this.isMobileDevice ? 1024 : 2048;
     sun.shadow.camera.near = 4;
     sun.shadow.camera.far = 96;
     const d = 18;
@@ -1170,7 +1181,9 @@ export class SnakeScene3D {
     if (this.destroyed) return;
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
-    const pixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2);
+    const pixelRatio = this.isSoftwareGl
+      ? 1
+      : Math.min(window.devicePixelRatio, this.isMobileDevice ? 1.5 : 2);
 
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
