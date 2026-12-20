@@ -28,11 +28,11 @@ export function AccountModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="account-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#182216]/32 backdrop-blur-[6px] p-4"
+      className="mobile-viewport-dialog fixed inset-0 z-50 flex justify-center bg-[#182216]/32 backdrop-blur-[6px]"
       onClick={onClose}
     >
       <div
-        className="liquid-glass w-full max-w-sm rounded-2xl p-6 text-[#1c2b1e]"
+        className="mobile-viewport-dialog-card liquid-glass w-full max-w-sm rounded-2xl p-6 text-[#1c2b1e]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#1c2b1e]/10">

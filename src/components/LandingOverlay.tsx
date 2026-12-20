@@ -55,7 +55,7 @@ export function LandingOverlay({
     <div className="absolute inset-0 z-30 flex items-end justify-center md:items-center md:justify-start p-4 md:pl-8 lg:pl-12 pointer-events-none overflow-y-auto">
       <section
         aria-labelledby="landing-title"
-        className="pointer-events-auto liquid-glass w-full max-w-[332px] rounded-2xl px-6 py-6 md:py-7 text-center"
+        className="mobile-viewport-card pointer-events-auto liquid-glass w-full max-w-[332px] rounded-2xl px-6 py-6 md:py-7 text-center"
       >
         <h1
           id="landing-title"
