@@ -3,7 +3,12 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
+const firebaseApiKey = import.meta.env.VITE_FIREBASE_API_KEY;
+if (!firebaseApiKey) {
+  throw new Error('Missing VITE_FIREBASE_API_KEY. Set it in .env.local before starting the app.');
+}
+
+const app = initializeApp({ ...firebaseConfig, apiKey: firebaseApiKey });
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
