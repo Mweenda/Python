@@ -33,7 +33,14 @@ bun audit --audit-level=high
 bun run build
 ```
 
-`lint` runs the TypeScript check and Firebase Firestore-rules lint. GitHub Actions runs the same checks for pushes and pull requests targeting `main`.
+`lint` runs the TypeScript check and Firebase Firestore-rules lint. GitHub Actions runs the same checks for pushes to `main` and `dev`, and pull requests targeting either branch.
+
+## Branch workflow
+
+- `main` is the production branch; `dev` is the integration branch and default for development.
+- Start each feature or fix branch from `dev`, then open a pull request targeting `dev`.
+- Merge only after the required checks pass, and delete the short-lived feature branch after merging. Keep `main` and `dev` as the only persistent branches.
+- Promote tested changes from `dev` to `main` when ready for production.
 
 ## Deploy to Firebase Hosting
 
